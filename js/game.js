@@ -4177,8 +4177,8 @@
       return t.jam && !t.done;
     }).length : 0;
     if (nj) {
-      rr(ctx, W - 132, SHOP_Y + 114, 128, 15, 5, 'rgba(60,10,30,0.88)', '#f3c596', 1.5);
-      text(ctx, '妨害×' + nj + '：待ち時間が' + Math.round(jamDrainSum(st.tasks) * 100) + '%はやく減る', W - 68, SHOP_Y + 122, 8, '#f9e1c8', 'center', 'middle');
+      rr(ctx, W - 150, SHOP_Y + 114, 146, 15, 5, 'rgba(60,10,30,0.88)', '#f3c596', 1.5);
+      text(ctx, '妨害×' + nj + '：待ち時間が' + Math.round(jamDrainSum(st.tasks) * 100) + '%はやく減る', W - 77, SHOP_Y + 122, 7.5, '#f9e1c8', 'center', 'middle');
     }
     if (st.help > 0 && st.mode === 'play') {
       rr(ctx, 104, SHOP_Y + 113, st.help > 1 ? 34 : 19, 17, 5, 'rgba(26,16,40,0.85)', '#ffe07a', 1.5);
