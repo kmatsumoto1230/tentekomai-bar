@@ -31,7 +31,7 @@
       <li><b>ショット</b>のボーナスは、華金はビール3こ同時・同じメニューの3れんぞく目から毎回、平日はビール2こ同時・同じメニューの2れんぞく目から毎回。お通し10回ごとに<b>皿洗い</b></li>
       <li>時間切れ3回ごと・失敗3回ごとに<b>店長のベル</b>。次に時間切れになりそうな注文を店長が出してくれます</li>
       <li><b>ブランデー</b>を出すと、つぎの5つの注文の点がアップ（大成功なら30〜50%）。そのあいだカードが金色になります</li>
-      <li>CPU戦では<b>妨害注文</b>が飛んできます。むずかしければ店長のベルで頼むか、ベルがなければ点数を減らしてでも「即座に終わらせる」で帰ってもらいましょう</li>
+      <li>CPU戦・対戦では<b>妨害注文</b>が飛んできます。むずかしければ店長のベルで頼むか、ベルがなければ点数を減らしてでも「即座に終わらせる」で帰ってもらいましょう</li>
       <li>制限時間は<b>平日2分・華金3分</b></li>
     </ul>
     <div class="menu">
@@ -41,7 +41,7 @@
       <span>カードあわせ</span><span>ハイロー</span><span>どうぶつさがし</span>
       <span class="bonus">ショット</span><span class="bonus">皿洗い</span><span class="rare">★★クレーンゲーム</span>
       <span class="rare">★あずきだっこ</span><span class="rare">★こむぎえさ</span><span class="rare">★シャンパン</span>
-      <span class="rare">★★ブランデー</span><span class="rare">★★お絵描きオムライス</span><span class="bonus">差し入れ（対戦）</span>
+      <span class="rare">★★ブランデー</span><span class="rare">★★オムライス</span><span class="bonus">差し入れ（対戦）</span>
     </div>
     <div class="menu jams">
       <span class="jam">妨(中) 7ひきどうぶつさがし</span><span class="jam">妨(中) 皿洗い20まい</span>
@@ -58,6 +58,7 @@
       <button id="btn-vs-hard" class="diff vs" type="button">むずかしめ<span class="sub2">華金くらい・3分</span><span id="best-vsHard" class="best"></span></button>
     </div>
     <button id="btn-sengoku" class="diff wide sengoku" type="button">酒場戦国時代<span class="sub2">CPUの5店と6店で勝負・華金より少しシビア・3分</span><span id="best-sengoku" class="best"></span></button>
+    <button id="btn-net" class="diff wide" type="button">あいことば対戦（6人まで）<span class="sub2">2〜6人で同じあいことばを入れて対戦</span></button>
     <button id="reset-best" class="reset-best" type="button" style="display:none">ベストスコアを消す</button>
     <p class="credit">BGM はオリジナル曲です（平日・華金・戦国時代でそれぞれ3曲から毎回ランダム。ほかにタイトル画面の曲と、サウンドテストだけの曲）。ベストスコアはこの端末だけに残ります</p>
     <button id="btn-sound" class="reset-best" type="button">サウンドテスト</button>
@@ -85,6 +86,28 @@
       <button id="again" type="button">もういちど</button>
       <button id="to-title" type="button" class="sub">タイトルへ</button>
     </div>
+  </div>
+</div>
+
+<div id="net" class="panel" style="display:none;z-index:50">
+  <div class="box net-box">
+    <p class="vs-title">あいことば対戦</p>
+    <p class="net-help">2〜6台で同じあいことばを入れると、同じ部屋で対戦できます。</p>
+    <label class="net-label" for="net-name">プレイヤー名（6文字まで・みんなに見えます）</label>
+    <input id="net-name" class="net-word net-name" type="text" maxlength="6" placeholder="プレイヤー名" autocomplete="off">
+    <input id="net-word" class="net-word" type="text" maxlength="40" placeholder="あいことば" autocomplete="off">
+    <button id="net-join" class="diff vs" type="button">入る</button>
+    <p id="net-status" class="net-status">まだ入っていません</p>
+    <p id="net-peer" class="net-status"></p>
+    <div id="net-host" class="diffs" style="display:none">
+      <button id="net-easy" class="diff vs" type="button">平日<span class="sub2">2分半</span></button>
+      <button id="net-busy" class="diff vs" type="button">華金<span class="sub2">3分</span></button>
+    </div>
+    <button id="net-mj" class="diff wide mj" type="button" style="display:none">麻雀大好きモード：オフ</button>
+    <p id="net-mode" class="net-status"></p>
+    <button id="net-start" class="diff wide" type="button" disabled>はじめる</button>
+    <p id="net-log" class="net-status"></p>
+    <button id="net-back" class="reset-best" type="button">もどる</button>
   </div>
 </div>
 
@@ -118,11 +141,16 @@
 <script src="js/cook.js"></script>
 <script src="js/game.js"></script>
 <script>
+  window.TBAR_NET = true;
   window.TD.G.init();
   (function () {
     var c = document.getElementById('pic-hero'), x = c.getContext('2d'), img = window.TD.themeArt('portrait', function () { return window.TD.S.dakko('joy', 1, 0); })();
     if (!img) { c.style.display = 'none'; return; }
     c.width = img.width; c.height = img.height; x.imageSmoothingEnabled = false; x.drawImage(img, 0, 0);
+  })();
+  (function () {
+    var b = document.getElementById('btn-net');
+    if (b && !window.TBAR_NET) { b.disabled = true; b.classList.add('soon'); b.innerHTML = 'あいことば対戦（準備中）<span class="sub2">もうすぐ遊べます</span>'; }
   })();
   (function () {
     var g = document.getElementById('gate'), b = document.getElementById('gate-btn');
@@ -136,5 +164,6 @@
   })();
 </script>
 <script src="js/sound.js"></script>
+<script type="module" src="js/net.js"></script>
 </body>
 </html>

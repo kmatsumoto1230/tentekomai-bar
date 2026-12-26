@@ -272,12 +272,11 @@
       x.drawImage(icon, X + 1, y + 1);
   };
   V.heart = function (x, cx, cy, col) {
-    col = col || '#ff4f8a';
-    rect(x, cx - 2, cy - 1, 2, 2, col);
-    rect(x, cx + 1, cy - 1, 2, 2, col);
-    rect(x, cx - 2, cy, 5, 2, col);
-    rect(x, cx - 1, cy + 2, 3, 1, col);
-    rect(x, cx, cy + 3, 1, 1, col);
+    col = col && !/^#ff[0-9a-f]{2}[89ab]/i.test(col) ? col : '#ffc04a';
+    rect(x, cx, cy - 2, 1, 5, col);
+    rect(x, cx - 2, cy, 5, 1, col);
+    rect(x, cx - 1, cy - 1, 3, 3, col);
+    rect(x, cx, cy, 1, 1, '#fff6d8');
   };
   V.anger = function (x, cx, cy) {
     var c = '#ff3a4a';

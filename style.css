@@ -86,7 +86,13 @@ tr.em th, tr.em td { color: #ffe07a; font-size: 20px; }
 .net-box { max-width: 340px; text-align: center; }
 .net-help { font-size: 13px; margin: 4px 0 8px; }
 .net-label { display: block; text-align: left; font-size: 12px; color: #ffc2d6; margin: 2px 2px 3px; }
+.net-name:disabled { opacity: 0.6; }
+.net-word { width: 100%; font-size: 16px; padding: 8px 10px; border-radius: 8px; border: 2px solid #ffc2d6; margin-bottom: 6px; box-sizing: border-box; }
 .net-status { font-size: 13px; margin: 6px 0; min-height: 1em; overflow-wrap: anywhere; }
+#net-peer { white-space: pre-line; line-height: 1.35; }
+#net-jam:disabled { opacity: 0.45; }
+#net-host .diff.sel { outline: 3px solid #ffe07a; }
+#net-start:disabled { opacity: 0.45; }
 .sound-list { display: grid; gap: 6px; margin: 6px 0 4px; }
 .sound-list button { width: 100%; text-align: left; font-size: 14px; padding: 8px 10px; }
 .sound-list button .bpm { float: right; font-size: 12px; color: #ffe07a; }
@@ -124,6 +130,8 @@ h1, h2 { color: #ffe2a0; text-shadow: 2px 2px 0 #7a3a14; }
 .credit { color: #a8927a; }
 .reset-best { color: #e0c8a8; border-color: #6a5038; }
 #r-comment.big { text-shadow: 0 0 8px rgba(255,170,80,0.8); }
+#btn-net.soon { opacity: 0.55; cursor: default; }
+.net-word { border-color: #e8c890; }
 #pic-hero { width: 90px; image-rendering: pixelated; }
 .gate { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 40%, #3a2412 0%, #140c06 75%); transition: opacity 0.6s 0.25s; }
 .gate.open { opacity: 0; pointer-events: none; }
