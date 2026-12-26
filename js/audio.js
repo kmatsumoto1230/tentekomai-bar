@@ -5211,7 +5211,7 @@
     title: true
   };
   TRACKS_B.push({
-    name: '雲上の酒場城',
+    name: '雲の上の酒場',
     base: 190,
     max: 214,
     play: gbarC,
@@ -5312,7 +5312,7 @@
     'ふわふわの泡': 1.4,
     'きらきら☆ナイトキャップ': 1.05,
     'ラストオーダー・アンセム': 1.25,
-    '雲上の酒場城': 1.2
+    '雲の上の酒場': 1.2
   };
   TRACKS.forEach(function (t) {
     t.cv = CHINA_MUL[t.name] || 1;
