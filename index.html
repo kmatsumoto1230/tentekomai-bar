@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1c130c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="スマホで遊べる、ボードゲームバーの注文さばきゲーム。">
+<title>ボドゲバーてんてこまい</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<button id="mute" type="button" aria-label="音">🔊</button>
+<div id="hud" class="hide"><button id="quit" type="button" aria-label="やめる">×</button></div>
+
+<div id="title" class="panel">
+  <div class="box">
+    <div id="theme-pick" class="theme-pick"><canvas id="pic-hero" width="47" height="53"></canvas></div>
+    <h1>ボドゲバーてんてこまい</h1>
+    <p class="lead">お客さんの注文を、どんどんつくって出そう！</p>
+    <ul class="how">
+      <li>お客さんがすわると、下に<b>注文カード</b>が出ます（さいだい5まい。華金と戦国時代は6まい）</li>
+      <li>カードをタップすると調理画面が切りかわります。つくりかたは画面の上に出ます</li>
+      <li><b>大成功・成功</b>でスコア、<b>失敗</b>はマイナス。カードは時間がたつと消えちゃう</li>
+      <li>同じメニューを続けて出すと<b>てきぱきボーナス</b>。緑茶と緑ハイ、ウーロン茶とウーロンハイは、それぞれ同じメニューとしててきぱきが続きます。ビールとお通しはまとめてつくれます</li>
+      <li><b>ショット</b>のボーナスは、華金はビール3こ同時・同じメニューの3れんぞく目から毎回、平日はビール2こ同時・同じメニューの2れんぞく目から毎回。お通し10回ごとに<b>皿洗い</b></li>
+      <li>時間切れ3回ごと・失敗3回ごとに<b>店長のベル</b>。次に時間切れになりそうな注文を店長が出してくれます</li>
+      <li><b>ブランデー</b>を出すと、つぎの5つの注文の点がアップ（大成功なら30〜50%）。そのあいだカードが金色になります</li>
+      <li>CPU戦では<b>妨害注文</b>が飛んできます。むずかしければ店長のベルで頼むか、ベルがなければ点数を減らしてでも「即座に終わらせる」で帰ってもらいましょう</li>
+      <li>制限時間は<b>平日2分・華金3分</b></li>
+    </ul>
+    <div class="menu">
+      <span>ビール</span><span>レモンサワー</span><span>お通し</span>
+      <span>緑ハイ</span><span>ウーロンハイ</span><span>記念写真</span>
+      <span>緑茶</span><span>コーラ</span><span>ウーロン茶</span>
+      <span>カードあわせ</span><span>ハイロー</span><span>どうぶつさがし</span>
+      <span class="bonus">ショット</span><span class="bonus">皿洗い</span><span class="rare">★★クレーンゲーム</span>
+      <span class="rare">★あずきだっこ</span><span class="rare">★こむぎえさ</span><span class="rare">★シャンパン</span>
+      <span class="rare">★★ブランデー</span><span class="rare">★★お絵描きオムライス</span><span class="bonus">差し入れ（対戦）</span>
+    </div>
+    <div class="menu jams">
+      <span class="jam">妨(中) 7ひきどうぶつさがし</span><span class="jam">妨(中) 皿洗い20まい</span>
+      <span class="jam">妨(大) スピード麻雀</span><span class="jam">妨(大) 中華カード</span>
+    </div>
+    <button id="btn-nomj" class="nomj" type="button">麻雀なし：オフ</button>
+    <div class="diffs">
+      <button id="btn-easy" class="diff" type="button">ゆったり平日<span class="sub2">のボドゲバー</span><span id="best-easy" class="best"></span></button>
+      <button id="btn-busy" class="diff" type="button">いそがし華金休日<span class="sub2">のボドゲバー</span><span id="best-busy" class="best"></span></button>
+    </div>
+    <p class="vs-title">となりの店と対決！</p>
+    <div class="diffs">
+      <button id="btn-vs-easy" class="diff vs" type="button">やさしめ<span class="sub2">平日くらい・2分半</span><span id="best-vsEasy" class="best"></span></button>
+      <button id="btn-vs-hard" class="diff vs" type="button">むずかしめ<span class="sub2">華金くらい・3分</span><span id="best-vsHard" class="best"></span></button>
+    </div>
+    <button id="btn-sengoku" class="diff wide sengoku" type="button">酒場戦国時代<span class="sub2">CPUの5店と6店で勝負・華金より少しシビア・3分</span><span id="best-sengoku" class="best"></span></button>
+    <button id="reset-best" class="reset-best" type="button" style="display:none">ベストスコアを消す</button>
+    <p class="credit">BGM はオリジナル曲です（平日・華金・戦国時代でそれぞれ3曲から毎回ランダム。ほかにタイトル画面の曲と、サウンドテストだけの曲）。ベストスコアはこの端末だけに残ります</p>
+    <button id="btn-sound" class="reset-best" type="button">サウンドテスト</button>
+    <button id="btn-practice" class="reset-best" type="button">注文練習</button>
+  </div>
+</div>
+
+<div id="result" class="panel low hide">
+  <div class="box">
+    <h2>閉店！</h2>
+    <p id="r-diff" class="small"></p>
+    <table>
+      <tr><th>大成功</th><td id="r-great"></td></tr>
+      <tr><th>成功</th><td id="r-good"></td></tr>
+      <tr><th>失敗</th><td id="r-fail"></td></tr>
+      <tr><th>時間切れ</th><td id="r-expire"></td></tr>
+      <tr><th>てきぱき最高</th><td id="r-streak"></td></tr>
+      <tr id="r-party-row" style="display:none"><th>シャンパン</th><td id="r-party"></td></tr>
+      <tr class="em"><th>スコア</th><td id="r-score"></td></tr>
+    </table>
+    <p id="r-newbest" class="small newbest" style="display:none">ベストスコア更新！</p>
+    <p id="r-comment" class="comment"></p>
+    <p id="r-best" class="small"></p>
+    <div class="row">
+      <button id="again" type="button">もういちど</button>
+      <button id="to-title" type="button" class="sub">タイトルへ</button>
+    </div>
+  </div>
+</div>
+
+<div id="sound" class="panel" style="display:none;z-index:50">
+  <div class="box net-box">
+    <p class="vs-title">サウンドテスト</p>
+    <p class="net-help">曲名をタップすると、その曲が流れます。</p>
+    <div id="sound-list" class="sound-list"></div>
+    <p id="sound-now" class="net-status"></p>
+    <button id="sound-stop" class="diff" type="button">止める</button>
+    <button id="sound-back" class="reset-best" type="button">もどる</button>
+  </div>
+</div>
+
+<div id="gate" class="gate">
+  <button id="gate-btn" class="gate-btn" type="button" aria-label="のれんをくぐって入る">
+    <span class="gate-sign">本日も営業中</span>
+    <span class="noren"><span>ボ</span><span>ド</span><span>ゲ</span><span>バ</span><span>ー</span></span>
+    <span class="gate-hint">のれんをタップして入る</span>
+  </button>
+</div>
+
+<script src="js/pix.js"></script>
+<script src="js/theme.js"></script>
+<script src="js/pets.js"></script>
+<script src="js/hero.js"></script>
+<script src="js/people.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/shop.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/cook.js"></script>
+<script src="js/game.js"></script>
+<script>
+  window.TD.G.init();
+  (function () {
+    var c = document.getElementById('pic-hero'), x = c.getContext('2d'), img = window.TD.themeArt('portrait', function () { return window.TD.S.dakko('joy', 1, 0); })();
+    if (!img) { c.style.display = 'none'; return; }
+    c.width = img.width; c.height = img.height; x.imageSmoothingEnabled = false; x.drawImage(img, 0, 0);
+  })();
+  (function () {
+    var g = document.getElementById('gate'), b = document.getElementById('gate-btn');
+    if (!g || !b) return;
+    b.addEventListener('click', function () {
+      if (g.classList.contains('open')) return;
+      window.TD.A.unlock(); window.TD.A.titleStart();
+      g.classList.add('open');
+      setTimeout(function () { g.style.display = 'none'; }, 900);
+    });
+  })();
+</script>
+<script src="js/sound.js"></script>
+</body>
+</html>
