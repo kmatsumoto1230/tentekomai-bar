@@ -235,7 +235,7 @@
     function mk(o) {
       return TD.pix(Math.ceil(16 * PS), Math.ceil(27 * PS), function (x) {
         x.scale(PS, PS);
-        drawPerson(x, L, o);
+        (L.ham && S.drawHam ? S.drawHam : drawPerson)(x, L, o);
       }, opt);
     }
     var spr = {

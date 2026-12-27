@@ -143,9 +143,9 @@
       rect(x, bx, T - 6, 4, 3, lab);
       rect(x, bx, T - 9, 1, 9, 'rgba(255,255,255,0.25)');
     }
-    bottle(30, '#6a3a14', '#f2ece4');
-    bottle(36, '#2e5a32', '#e8c060');
-    bottle(42, '#8a5a1a', '#f2ece4');
+    bottle(234, '#6a3a14', '#f2ece4');
+    bottle(240, '#2e5a32', '#e8c060');
+    bottle(246, '#8a5a1a', '#f2ece4');
     rect(x, 255, T - 4, 4, 4, '#fff8ea');
     rect(x, 256, T - 3, 1, 1, '#c81e3c');
     rect(x, 261, T - 3, 4, 3, '#2a6aa8');

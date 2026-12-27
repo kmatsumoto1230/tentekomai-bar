@@ -3484,6 +3484,8 @@
     var hop = hug && TD.T.pets === 'kanban' ? Math.round(Math.abs(Math.sin(hug.t * 11)) * 4) : 0;
     if (eimg)
       x.drawImage(eimg, Math.round(e.x - eimg.width / 2), V.COUNTER_TOP - 26 - hop - (e.walk > 0 && Math.floor(e.walk * 5) % 2 ? 1 : 0));
+    if (V.drawCounterStaff)
+      V.drawCounterStaff(x, t, st.mst);
     if (eimg && hug && K.prizeImg) {
       var pimg = K.prizeImg(hug.k), sq = hop ? 0 : Math.max(0, Math.sin(hug.t * 7)) * 2;
       x.drawImage(pimg, Math.round(e.x - 9 + sq / 2), Math.round(V.COUNTER_TOP - 14 - hop + sq / 2), 19 - sq, 16 - sq / 2);
@@ -3538,7 +3540,7 @@
       var sxx = V.seatX(c.seat);
       if (c.state === 'sit' && c.task) {
         var Tt = c.task, low = Tt.life < 5 && Math.floor(st.t * 5) % 2 === 0;
-        V.drawBubble(x, sxx, 42, S.icon[Tt.def.icon], Tt.def.rare || Tt.def.star, false);
+        V.drawBubble(x, sxx, 42, S.icon[Tt.s && Tt.s.icon || Tt.def.icon], Tt.def.rare || Tt.def.star, false);
         if (Tt.kosa) {
           TD.rect(x, sxx + 5, 40, 7, 5, '#e0242c');
           TD.rect(x, sxx + 7, 41, 3, 3, '#ffffff');
@@ -3668,7 +3670,7 @@
         rr(ctx, r.x - 2, r.y - 2 + lift, r.w + 4, r.h + 4, 8, 'rgba(255,200,40,' + (0.45 + 0.25 * Math.sin(st.t * 6)) + ')');
       }
       rr(ctx, r.x, r.y + lift, r.w, r.h, 6, gold ? '#fff2b8' : cc[0], on ? '#eda861' : gold ? '#d89a10' : cc[1], on ? 3 : gold ? 2.2 : 1.5);
-      K.sprite(ctx, S.icon[T.def.icon], r.x + r.w / 2 - 15, r.y + 2 + lift, 2);
+      K.sprite(ctx, S.icon[T.s && T.s.icon || T.def.icon], r.x + r.w / 2 - 15, r.y + 2 + lift, 2);
       var nl = SHORT[T.menu].length, fs = nl >= 5 ? nl >= 7 ? 6.6 : nl >= 6 ? 7.5 : 8.5 : 9;
       if (r.w < 48)
         fs = Math.min(fs, (r.w - 3) / Math.max(1, nl));

@@ -886,6 +886,7 @@
         var landed = m.s.n - s.fly.filter(function (f) {
           return f.p === pi;
         }).length;
+        K.seedMode = !!(m.s && m.s.seed);
         for (var i = 0; i < Math.min(landed, spots.length); i++)
           snack(x, P.cx + spots[i][0] * k * 1.15, P.cy + spots[i][1] * Math.max(0.75, k) - 2, i + pi * 5, Math.max(0.75, k) * 1.45);
       });
@@ -894,6 +895,7 @@
       x.beginPath();
       x.rect(J.x + 3, J.y + 26, J.w - 6, J.h - 29);
       x.clip();
+      K.seedMode = !!(T.s && T.s.seed);
       for (var k2 = 0; k2 < 34; k2++)
         pasta(x, J.x + 9 + k2 * 17 % (J.w - 14), J.y + J.h - 8 - Math.floor(k2 / 4.5) * 10, 0, k2 * 5, 0.9);
       x.restore();
@@ -921,6 +923,7 @@
           return m.s.n === 0;
         }))
         text(x, 'タップ！', J.x + J.w / 2, J.y - 8, 12, '#eda861', 'center');
+      K.seedMode = false;
       button(x, g.a.btn, '提供する', grp.some(function (m) {
         return m.s.n > 0;
       }), T.btnDown);
@@ -1559,6 +1562,20 @@
   ];
   function pasta(x, cx, cy, k, seed, sc) {
     sc = sc || 1;
+    if (K.seedMode) {
+      x.save();
+      x.translate(cx, cy);
+      x.rotate(seed * 2.39 % 3.14 - 1.57);
+      x.scale(sc, sc);
+      ellp(x, 0, 0, 6.5, 3, '#2e2a26', '#14110e', 1);
+      x.fillStyle = '#e8e0cc';
+      x.fillRect(-5, -0.5, 10, 1);
+      x.fillStyle = 'rgba(232,224,204,0.6)';
+      x.fillRect(-3.5, -2, 6, 0.8);
+      x.fillRect(-3.5, 1.3, 6, 0.8);
+      x.restore();
+      return;
+    }
     var rot = seed * 2.39 % 3.14 - 1.57, col = PASTA[seed % 4];
     x.save();
     x.translate(cx, cy);
