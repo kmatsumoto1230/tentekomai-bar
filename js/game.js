@@ -1923,6 +1923,11 @@
   function finish(T, grade, note) {
     if (T.done)
       return;
+    if (st.closing && grade !== 'great' && grade !== 'good') {
+      T.done = true;
+      A.pour(false);
+      return;
+    }
     if (st.M && st.M.practice) {
       practiceFinish(T, grade, note);
       return;
@@ -3408,7 +3413,9 @@
     }
   };
   function endGame() {
+    st.closing = true;
     endHold();
+    st.closing = false;
     st.mode = 'end';
     st.endT = 0;
     st.shown = false;
