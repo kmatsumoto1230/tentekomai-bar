@@ -3415,6 +3415,13 @@
   function endGame() {
     st.closing = true;
     endHold();
+    st.tasks.slice().forEach(function (T) {
+      if (!T.done && T.def.close && !T.def.jam)
+        T.def.close(T, api, group(T), false);
+    });
+    var Tc = selTask();
+    if (Tc && !Tc.done && Tc.def.close && !Tc.def.jam)
+      Tc.def.close(Tc, api, group(Tc), true);
     st.closing = false;
     st.mode = 'end';
     st.endT = 0;
