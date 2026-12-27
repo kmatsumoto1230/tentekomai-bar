@@ -214,6 +214,14 @@
     rect(x, cx - 6 + sw, 13, 13, 1, '#1e3a20');
     ell(x, cx + 0.5 + sw, 14.5, 2.6, 1.4, Math.floor(t * 2) % 7 ? '#fff6c8' : '#ffe890');
   };
+  V.CAL = {
+    x: 183,
+    y: 24,
+    band: '#2a5a3a',
+    page: '#f6ecd4',
+    ink: '#2a1a10',
+    ring: '#8a6a3a'
+  };
   V.drawTV = function (x, t) {
     var cx = 214, cy = 47 - 4, r = 9;
     ell(x, cx, cy, r + 1.5, r + 1.5, '#2a160c');

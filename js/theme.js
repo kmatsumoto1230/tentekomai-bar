@@ -19,6 +19,11 @@
       sign: 'マスター',
       angry: 'あずき、すねちゃった…'
     },
+    giftNames: {
+      lo: '温泉まんじゅう',
+      hi: '限定版ボドゲ'
+    },
+    giftArt: 'bar',
     pets: 'kanban',
     petSfx: 'nya',
     keySuffix: '',

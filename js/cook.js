@@ -3606,6 +3606,65 @@
       'ほかの全員に中華カード！'
     ]
   };
+  var GIFT_NAMES = TD.T.giftNames || {
+    lo: 'お菓子の詰め合わせ',
+    hi: 'コスメ'
+  };
+  K.giftName = function (k) {
+    return GIFT_NAMES[k] || '';
+  };
+  function giftLook(k) {
+    if (k === 'lo' || k === 'hi') {
+      var p = C.gift.pts[k];
+      return [
+        GIFT_NAMES[k],
+        GIFT_NAMES[k] + ' +' + p
+      ];
+    }
+    return GIFT_LOOK[k] || GIFT_LOOK.bell;
+  }
+  function giftItem(x, k, X, Y) {
+    var art = TD.T.giftArt || 'cafe';
+    x.save();
+    x.translate(X, Y);
+    if (art === 'bar' && k === 'lo') {
+      rr(x, 1, 12, 28, 16, 3, '#f2e6c8', INK, 1.5);
+      for (var i = 0; i < 3; i++) {
+        ellp(x, 7 + i * 8, 18, 4.5, 3.6, '#a8642e', INK, 1);
+        ellp(x, 6 + i * 8, 16.8, 1.6, 1, '#d0905a');
+      }
+    } else if (art === 'bar') {
+      rr(x, 1, 5, 24, 20, 2, '#2a3a6a', INK, 1.5);
+      x.fillStyle = '#ffd040';
+      x.fillRect(3, 7, 20, 2);
+      x.fillRect(3, 21, 20, 2);
+      ellp(x, 13, 15, 5, 3.5, '#ffd040');
+      rr(x, 19, 18, 10, 10, 2, '#ffffff', INK, 1.2);
+      x.fillStyle = INK;
+      x.fillRect(21, 20, 2, 2);
+      x.fillRect(25, 24, 2, 2);
+      x.fillRect(23, 22, 2, 2);
+    } else if (k === 'lo') {
+      rr(x, 1, 9, 28, 18, 3, '#f8e0b8', INK, 1.5);
+      var cols = [
+        '#e07a5a',
+        '#f2c64a',
+        '#8ac06a',
+        '#c08ad8',
+        '#f5cda4',
+        '#a8642e'
+      ];
+      for (var j = 0; j < 6; j++)
+        ellp(x, 6 + j % 3 * 9, 14 + Math.floor(j / 3) * 8, 3.4, 3, cols[j], INK, 0.8);
+    } else {
+      rr(x, 4, 12, 7, 16, 1.5, '#2a2228', INK, 1.2);
+      rr(x, 5, 5, 5, 8, 2, '#e08a30', INK, 1);
+      ellp(x, 20, 21, 8.5, 7, '#f2ddc8', INK, 1.3);
+      ellp(x, 20, 20, 5.5, 4.4, '#ffe8f0');
+      ellp(x, 18.5, 18.6, 1.6, 1, '#ffffff');
+    }
+    x.restore();
+  }
   var GIFT_SNACKS = [
     [
       'sn_donut',
@@ -3677,7 +3736,7 @@
         s.sent = true;
         T.giftKind = s.k;
         T.giftSnack = s.sn[1];
-        api.finish(T, 'great', s.sn[1] + 'と、' + GIFT_LOOK[s.k][0] + 'が入っていた！');
+        api.finish(T, 'great', s.sn[1] + 'と、' + giftLook(s.k)[0] + 'が入っていた！');
       }
     },
     geo: function (B) {
@@ -3721,8 +3780,9 @@
         text(x, 'タップで開ける', b.x + b.w / 2, b.y + b.h + 22, 12, '#eda861', 'center');
         return;
       }
-      var q = Math.min(1, Math.max(0, (s.t - 0.2) / 0.35)), cy = b.y + 20 - q * 46, L = GIFT_LOOK[s.k] || GIFT_LOOK.bell;
-      var ic = s.k === 'mahjong' ? S.icon.mahjong : s.k === 'demae' ? S.icon.chuka : S.icon.bell;
+      var q = Math.min(1, Math.max(0, (s.t - 0.2) / 0.35)), cy = b.y + 20 - q * 46, L = giftLook(s.k);
+      var ptsK = s.k === 'lo' || s.k === 'hi';
+      var ic = ptsK ? null : s.k === 'mahjong' ? S.icon.mahjong : s.k === 'demae' ? S.icon.chuka : S.icon.bell;
       for (var i = 0; i < 12; i++) {
         var an = i / 12 * Math.PI * 2 + t, r0 = 30 + q * 16;
         x.fillStyle = i % 2 ? '#fff6b0' : '#f5cda4';
@@ -3734,6 +3794,8 @@
       if (ic)
         for (var j = 0; j < n; j++)
           x.drawImage(ic, b.x + b.w / 2 - 15 + (j + 1 - (tot - 1) / 2) * 30, cy, 30, 30);
+      if (ptsK)
+        giftItem(x, s.k, b.x + b.w / 2 - 15 + (1 - (tot - 1) / 2) * 30, cy);
       text(x, s.sn[1] + 'と、' + L[0] + 'が入っていた！', b.x + b.w / 2, b.y - 46, 12, '#ffe07a', 'center');
       text(x, L[1], b.x + b.w / 2, b.y + b.h + 22, 12, '#9ae8ff', 'center');
     },

@@ -196,6 +196,21 @@
       rareCap: 0.8,
       cpuSengoku: 0.5
     },
+    hc: {
+      rare: 1.5,
+      capAdd: 0.1,
+      giftMul: 12,
+      gapCut: 0.75,
+      loAdd: 0.35,
+      hiAdd: 0.55,
+      lifeFrom: 5,
+      lifeAdd: 0.6,
+      pts: 9,
+      gapPts: 1,
+      gapFull: 2500,
+      fracPow: 2,
+      tipPow: 2
+    },
     online: { helpEvery: 3 },
     jamSkip: {
       jamdog: 200,
@@ -384,10 +399,16 @@
       life: 20,
       fee: 30,
       odds: {
-        bell: 0.85,
+        bell: 0.81,
         bell3: 0.13,
         mahjong: 0.01,
-        demae: 0.01
+        demae: 0.01,
+        lo: 0.03,
+        hi: 0.01
+      },
+      pts: {
+        lo: 150,
+        hi: 400
       }
     },
     sengokuNames: [
@@ -942,6 +963,8 @@
   G.start = function (mode) {
     resize();
     reset(mode);
+    st.hc = st.M.online ? Math.max(0, Math.min(11, Math.floor(+G.netHc || 0))) : 0;
+    st.behindT = 0;
     st.mode = 'count';
     st.cd = 3;
     st.lastCd = 4;
@@ -1018,12 +1041,46 @@
       return v > my;
     }).length;
     var rk = rank >= 6 ? c.last6 : Math.pow(c.rankP, (rank - 1) * c.rankT);
+    var hk = rank > 1 ? hcK() : 0;
     return {
-      rare: (1 + gap / c.rarePer) * rk,
+      rare: (1 + gap / c.rarePer) * rk * (1 + hk * CFG.hc.rare),
       brandy: 1 + Math.min(1, gap / c.brandyFull) * (c.brandyMax - 1)
     };
   }
   G.luckOf = luckOf;
+  function hcK() {
+    return st.hc ? st.hc / 11 : 0;
+  }
+  function rareCapNow() {
+    return CFG.comeback.rareCap + hcK() * CFG.hc.capAdd;
+  }
+  function hcMul() {
+    var k = Math.pow(hcK(), CFG.hc.tipPow);
+    if (!k)
+      return 1;
+    var o = oppScores();
+    if (!o.length)
+      return 1;
+    var top = Math.max.apply(null, o);
+    if (top <= st.score)
+      return 1;
+    var c = CFG.hc, fr = hcFrac();
+    return 1 + k * Math.pow(fr, c.fracPow) * (c.pts + c.gapPts * Math.min(1, (top - st.score) / c.gapFull));
+  }
+  function hcFrac() {
+    return Math.min(1, (st.behindT || 0) / Math.max(20, st.elapsed));
+  }
+  function hcBehind() {
+    var o = oppScores();
+    return o.length > 0 && Math.max.apply(null, o) > st.score;
+  }
+  function hcLife() {
+    var c = CFG.hc;
+    if (!st.hc || st.hc < c.lifeFrom || !hcBehind())
+      return 1;
+    var kl = (st.hc - c.lifeFrom + 1) / (11 - c.lifeFrom + 1);
+    return 1 / (1 + kl * c.lifeAdd);
+  }
   function oppScores() {
     if (st.cpus)
       return st.cpus.map(function (c) {
@@ -1103,7 +1160,7 @@
       }) && !(gate === 'block' && K.defs[k].party);
     });
     var luck = L ? L.rare : 1;
-    if (st.elapsed > CFG.rareFrom && rareOn < CFG.maxRare && rareOk.length && Math.random() < Math.min(CFG.comeback.rareCap, CFG.rareChance * luck)) {
+    if (st.elapsed > CFG.rareFrom && rareOn < CFG.maxRare && rareOk.length && Math.random() < Math.min(rareCapNow(), CFG.rareChance * luck)) {
       var rt = 0;
       rareOk.forEach(function (k) {
         rt += rareW(k, L);
@@ -1993,6 +2050,14 @@
       if (st.bb && st.bb.left <= 0 && st.bb.endT !== st.t)
         st.bb = null;
     }
+    var tip = 0;
+    if (gain > 0 && st.hc && !T.def.jam) {
+      var hm = hcMul();
+      if (hm > 1) {
+        tip = Math.round(gain * (hm - 1));
+        gain += tip;
+      }
+    }
     st.score = Math.max(0, st.score + gain);
     if (T.def.jam)
       st.stats.jam = (st.stats.jam || 0) + 1;
@@ -2031,6 +2096,8 @@
       lines.push('てきぱき×' + st.streak.n + ' +' + teki);
     if (minus)
       lines.push(T.minus.label);
+    if (tip)
+      lines.push('チップ +' + tip);
     if (bbAdd)
       lines.push('ブランデーのごほうび +' + Math.round(bbr * 100) + '%（+' + bbAdd + '）');
     if (T.menu === 'brandy' && st.bb && st.bb.left === CFG.brandyBuff.n)
@@ -2144,8 +2211,13 @@
   function giftWindow() {
     return st.elapsed >= CFG.gift.from && st.left > CFG.gift.endGap;
   }
-  function giftRoll(noMj) {
-    var o = CFG.gift.odds, r = Math.random();
+  function giftRoll(noMj, k) {
+    var o = CFG.gift.odds, r = Math.random(), c = CFG.hc;
+    k = k || 0;
+    if ((r -= o.hi + k * k * c.hiAdd) < 0)
+      return 'hi';
+    if ((r -= o.lo + k * c.loAdd) < 0)
+      return 'lo';
     if ((r -= o.bell3) < 0)
       return 'bell3';
     if ((r -= o.mahjong) < 0)
@@ -2155,12 +2227,13 @@
     return 'bell';
   }
   K.giftRoll = function () {
-    return giftRoll(G.noMahjong());
+    return giftRoll(G.noMahjong(), hcBehind() ? hcK() : 0);
   };
   function updateGift(dt) {
     if (!st.rv || st.mode !== 'play' || !giftWindow())
       return;
-    if (st.elapsed - (st.giftAt == null ? -999 : st.giftAt) < CFG.gift.gap)
+    var hk = hcK();
+    if (st.elapsed - (st.giftAt == null ? -999 : st.giftAt) < CFG.gift.gap * (1 - hk * CFG.hc.gapCut))
       return;
     if (st.queue.some(function (q) {
         return q.menu === 'gift';
@@ -2169,9 +2242,9 @@
       }))
       return;
     var gr = 1 + oppScores().filter(function (v) {
-      return v > st.score + CFG.gift.margin;
+      return v > st.score + CFG.gift.margin * (1 - hk);
     }).length;
-    if (Math.random() < giftRate(gr) * dt) {
+    if (Math.random() < giftRate(gr) * (1 + hk * CFG.hc.giftMul) * dt) {
       st.giftAt = st.elapsed;
       st.giftN = (st.giftN || 0) + 1;
       st.queue.push({ menu: 'gift' });
@@ -2218,10 +2291,12 @@
   }
   function giftOpen(T, note) {
     T.done = true;
-    var k = T.giftKind || 'bell', fee = CFG.gift.fee, lines = [];
-    st.score += fee;
+    var k = T.giftKind || 'bell', fee = CFG.gift.fee, lines = [], gp = CFG.gift.pts[k] || 0;
+    st.score += fee + gp;
     st.giftOpened = (st.giftOpened || 0) + 1;
-    if (k === 'bell' || k === 'bell3') {
+    if (gp)
+      lines.push(K.giftName(k) + ' +' + gp);
+    else if (k === 'bell' || k === 'bell3') {
       var n = k === 'bell3' ? 3 : 1;
       st.help += n;
       addPop(W / 2, CARD_Y + 40, '店長のベル +' + n, '#ffe07a', 12);
@@ -2235,14 +2310,14 @@
       grade: 'gift',
       grades: ['gift'],
       note: note || 'ありがとう！',
-      gain: fee,
+      gain: fee + gp,
       lines: lines,
       t: 0,
       name: '差し入れ',
       batch: -1,
       custs: [null]
     };
-    addPop(W / 2, CARD_Y + 24, '+' + fee, '#ffe07a', 13);
+    addPop(W / 2, CARD_Y + 24, '+' + (fee + gp), '#ffe07a', 13);
     A.sfx('great');
     st.mst.joyT = 1.2;
     removeTask(T);
@@ -2258,7 +2333,9 @@
     rv.giftAt = st.elapsed;
     rv.giftN = (rv.giftN || 0) + 1;
     var k = giftRoll(false);
-    rv.score += CFG.gift.fee;
+    rv.score += CFG.gift.fee + (CFG.gift.pts[k] || 0);
+    if (CFG.gift.pts[k])
+      return;
     if (k === 'bell' || k === 'bell3') {
       rv.help = (rv.help || 0) + (k === 'bell3' ? 3 : 1);
       return;
@@ -3373,7 +3450,9 @@
           m.max = Math.max(m.max, mx);
         });
       }
-      var drain = 1 + jamDrainSum(st.tasks);
+      if (st.hc && hcBehind())
+        st.behindT = (st.behindT || 0) + dt;
+      var drain = (1 + jamDrainSum(st.tasks)) * hcLife();
       if (st.craneShow != null && !st.tasks.some(function (o) {
           return o.id === st.craneShow;
         }))
@@ -3477,6 +3556,37 @@
       }
     }
   }
+  function drawCalendar(x) {
+    var c = V.CAL || {
+      x: 192,
+      y: 24,
+      band: '#c87824',
+      page: '#fbf6ec',
+      ink: '#2a1a1e',
+      ring: '#5a4a4e'
+    };
+    var mon = st.M && st.M.online && st.mode !== 'title' && st.hc ? st.hc + 1 : 1, X = c.x, Y = c.y, w = 22, h = 25;
+    x.fillStyle = 'rgba(0,0,0,0.25)';
+    x.fillRect(X + 1, Y + 2, w, h);
+    x.fillStyle = c.page;
+    x.fillRect(X, Y + 1, w, h);
+    x.fillStyle = c.band;
+    x.fillRect(X, Y + 1, w, 6);
+    x.fillStyle = c.ring;
+    x.fillRect(X + 5, Y, 2, 3);
+    x.fillRect(X + w - 7, Y, 2, 3);
+    x.fillStyle = c.ink;
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    x.font = 'bold ' + (mon >= 10 ? 8 : 9) + 'px ' + FONT;
+    x.fillText(mon + '月', X + w / 2 + 0.5, Y + 13);
+    x.fillStyle = 'rgba(0,0,0,0.18)';
+    for (var r = 0; r < 2; r++)
+      for (var q = 0; q < 6; q++)
+        x.fillRect(X + 2 + q * 3.2, Y + 19 + r * 3, 2, 1.5);
+    x.textAlign = 'left';
+    x.textBaseline = 'alphabetic';
+  }
   function drawShop() {
     var x = sx, t = st.t;
     x.imageSmoothingEnabled = false;
@@ -3484,6 +3594,7 @@
     V.drawChandelier(x, 110, t);
     V.drawChandelier(x, 176, t);
     V.drawTV(x, t);
+    drawCalendar(x);
     st.cast.forEach(function (c) {
       if (c.state === 'off')
         return;
@@ -4365,7 +4476,7 @@
       }
     }
     $('r-score').textContent = st.score;
-    if (TD.Rank && !st.M.online)
+    if (TD.Rank && !st.M.online && !st.hc)
       setTimeout(function () {
         TD.Rank.offer(st.modeKey, st.score, rankStats());
       }, 0);
