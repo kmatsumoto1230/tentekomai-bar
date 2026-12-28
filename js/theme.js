@@ -9,7 +9,7 @@
     shopShort: 'ボドゲバー',
     shopSign: 'BOARD GAME BAR',
     modeEasy: 'ゆったり平日のボドゲバー',
-    modeBusy: 'いそがし華金休日のボドゲバー',
+    modeBusy: 'いそがし華金週末のボドゲバー',
     modeSub: 'のボドゲバー',
     rankTop: 'ボドゲバーの看板店員',
     bigDay: 'ボドゲバー大繁盛の日！',
